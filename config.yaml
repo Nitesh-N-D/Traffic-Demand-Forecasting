@@ -1,0 +1,50 @@
+project:
+  name: "Gridlock 2.0"
+  version: "2.0.0"
+  competition: "Flipkart Gridlock Hackathon"
+  problem_type: "regression"
+  target: "demand"
+paths:
+  data_dir: "dataset"
+  train_file: "dataset/train.csv"
+  test_file: "dataset/test.csv"
+  sample_submission: "dataset/sample_submission.csv"
+  processed_dir: "data/processed"
+  profiles_dir: "data/profiles"
+  artifacts_dir: "artifacts"
+  models_dir: "artifacts/models"
+  oof_dir: "artifacts/oof"
+  params_dir: "artifacts/params"
+  submissions_dir: "submissions"
+  logs_dir: "logs"
+features:
+  categorical: [geohash, RoadType, LargeVehicles, Landmarks, Weather]
+  numerical: [day, NumberofLanes, Temperature, hour, minute, time_slot, sin_hour, cos_hour, geohash_freq]
+  binary: [is_morning_peak, is_evening_peak, is_night, large_vehicles_binary, landmarks_binary, bad_weather]
+  drop_cols: [Index]
+training:
+  n_folds: 5
+  random_seed: 42
+  metric: "rmse"
+  use_log_target: false
+  save_oof: true
+  save_models: true
+models:
+  enabled: [catboost, lightgbm, xgboost, random_forest, hist_gbm]
+catboost: {max_iter: 90, learning_rate: 0.08, max_leaf_nodes: 31, random_state: 42}
+lightgbm: {n_estimators: 45, max_depth: 14, random_state: 42}
+xgboost: {n_estimators: 45, max_depth: 14, random_state: 42}
+random_forest: {n_estimators: 35, max_depth: 14, random_state: 42}
+hist_gbm: {max_iter: 90, learning_rate: 0.08, max_leaf_nodes: 31, random_state: 42}
+ensemble:
+  weights: {catboost: 0.25, lightgbm: 0.25, xgboost: 0.20, random_forest: 0.15, hist_gbm: 0.15}
+  method: "weighted_average"
+tuning:
+  n_trials: 25
+  timeout: 1800
+  metric: "rmse"
+  direction: "minimize"
+dashboard:
+  host: "localhost"
+  port: 8501
+  theme: "dark"
